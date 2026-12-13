@@ -41,6 +41,7 @@
 #include <utility>
 #include <vector>
 #include <functional>
+#include <chrono>
 #include <thread>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -4559,6 +4560,7 @@ void menu_shutdown()
 #include "twin.inc"  // SMOOTH-c: the editor's twin copy (edit_twin): when the card pictures and portraits are taken (thumbcap.cpp takes them)
 #include "impex.inc"  // 12-11: share characters - export / import of saved characters and people of the world
 #include "vn.inc"
+#include "vimp_ext.inc"  // vimp fork: an interface for the vimp multiplayer plugin (bodies of its players' copies)
 // The actor and model may already say Lucia while all four equipped parts
 // are still Jason's. Only a verified native body can define slider defaults.
 // Never promote an edited look or the F5 mirror into a character's base.
@@ -5739,10 +5741,64 @@ extern "C" __declspec(dllexport) int core_init(const vise_host_api_v1* host, con
 extern "C" __declspec(dllexport) void core_tick(double dt)
 {
     on_tick(nullptr, dt);
+    vx::tick();
+}
+
+// ------------------------------------------------------------------------------------------------
+// vimp fork: the interface for other mods (vimp_ext.inc). Found with
+// GetProcAddress(GetModuleHandleW(L"modmee_core.dll") or the loaded copy, "modmee_ext").
+// ------------------------------------------------------------------------------------------------
+struct modmee_ext_v1 {
+    uint32_t size, version;
+    // The played character's body as text. Returns the length of the whole text; writes up to cap-1
+    // bytes and a terminating zero (call again with a bigger buffer when the length is >= cap).
+    uint32_t (*get_player_body)(char* out, uint32_t cap);
+    // Asks for that body on every person of `model` for 15 s; call again to keep it. 0 = taken.
+    int32_t (*set_model_body)(uint64_t model, const char* text, uint32_t len);
+    // The body of `model` comes off at the next tick.
+    void (*clear_model_body)(uint64_t model);
+};
+
+namespace {
+uint32_t ext_get_player_body(char* out, uint32_t cap)
+{
+    std::lock_guard<std::mutex> lk(vx::g_mu);
+    const auto& t = vx::g_player_text;
+    if (out && cap > 0) {
+        const size_t n = std::min<size_t>(t.size(), cap - 1);
+        memcpy(out, t.data(), n);
+        out[n] = 0;
+    }
+    return static_cast<uint32_t>(t.size());
+}
+int32_t ext_set_model_body(uint64_t model, const char* text, uint32_t len)
+{
+    if (!model || !text || len > 64 * 1024)
+        return -1;
+    std::lock_guard<std::mutex> lk(vx::g_mu);
+    if (vx::g_wants.size() >= 64 && !vx::g_wants.count(model))
+        return -2;
+    auto& w = vx::g_wants[model];
+    w.text.assign(text, len);
+    w.until = std::chrono::steady_clock::now() + std::chrono::milliseconds(static_cast<int>(vx::LEASE_S * 1000));
+    return 0;
+}
+void ext_clear_model_body(uint64_t model)
+{
+    std::lock_guard<std::mutex> lk(vx::g_mu);
+    vx::g_wants.erase(model);
+}
+const modmee_ext_v1 g_ext_v1{sizeof(modmee_ext_v1), 1, &ext_get_player_body, &ext_set_model_body, &ext_clear_model_body};
+}  // namespace
+
+extern "C" __declspec(dllexport) const modmee_ext_v1* modmee_ext()
+{
+    return &g_ext_v1;
 }
 
 extern "C" __declspec(dllexport) void core_shutdown()
 {
+    vx::shutdown();  // vimp fork: the copies' bodies come off with this DLL
     rig::stop();
     gt_shutdown();  // first: no game thread may be in the dress gate's callback when this DLL goes
     hh_shutdown();  // nor in the hair hook's
