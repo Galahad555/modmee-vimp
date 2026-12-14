@@ -1,23 +1,29 @@
-# Modmee para vimp (fork)
+# Modmee for vimp (fork)
 
-Este repositorio es una copia (fork) de [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor),
-licencia GPL-3.0-or-later, con un solo agregado: una interfaz para otros mods (`modmee_ext`, en
-`source/src/vimp_ext.inc` y al final de `source/src/plugin.cpp`).
+This repository is a fork of [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor),
+licensed GPL-3.0-or-later, with a single addition: an interface for other mods (`modmee_ext`, in
+`source/src/vimp_ext.inc` and at the end of `source/src/plugin.cpp`).
 
-La usa [vimp](https://github.com/Galahad555/vimp), el multijugador por LAN para VISE, para que el cuerpo que armas
-en Modmee (tamano, color de piel y los sliders del cuerpo) se vea tambien en tu copia en las pantallas de los demas.
-Todo lo demas es Modmee tal cual.
+[vimp](https://github.com/Galahad555/vimp), the LAN multiplayer mod for VISE, uses it so that the body you build
+in Modmee (size, skin colour and the body sliders) also shows on your copy on the other players' screens.
+Everything else is Modmee as it is.
 
-## Instalar
+## Install
 
-1. Instala Modmee como siempre (su `plugins` al lado de `vise_core.dll`).
-2. Reemplaza `plugins\modmee.asi` y `plugins\modmee_core\modmee_core.dll` por los de este zip.
-3. Tus personajes guardados y tu configuracion de Modmee se mantienen.
+1. Install Modmee as usual (its `plugins` next to `vise_core.dll`).
+2. Replace `plugins\modmee.asi` and `plugins\modmee_core\modmee_core.dll` with the ones from this zip.
+3. Your saved characters and your Modmee settings are kept.
 
-## Creditos
+## Credits
 
-- Modmee Character Editor: los autores de Modmee (ver `NOTICE.md`).
-- Incluye trabajo de **KLVS and Z-ROX** (ver `NOTICE-Z-ROX.md`).
-- Interfaz para vimp: proyecto vimp.
+- Modmee Character Editor: the Modmee authors (see `NOTICE.md`).
+- Includes work by **KLVS and Z-ROX** (see `NOTICE-Z-ROX.md`).
+- Interface for vimp: the vimp project.
 
-Licencia: GPL-3.0-or-later (ver `LICENSE`). El codigo fuente completo esta en este repositorio.
+License: GPL-3.0-or-later (see `LICENSE`). The complete source code is in this repository.
+
+---
+
+**Español:** este fork de Modmee agrega una conexión para [vimp](https://github.com/Galahad555/vimp), así el cuerpo
+que armás en Modmee se ve en tu copia en las pantallas de los demás. Para instalarlo, instalá Modmee como siempre y
+reemplazá `plugins\modmee.asi` y `plugins\modmee_core\modmee_core.dll` por los de este zip.
